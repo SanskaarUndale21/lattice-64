@@ -1,0 +1,8 @@
+{
+ "qubits": 64,
+ "couplers": 112,
+ "junctions": 176,
+ "closest_um": 40.0,
+ "ground_pieces": 50,
+ "ground_connected": 0.8788
+}
