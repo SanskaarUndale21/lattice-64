@@ -8,7 +8,6 @@ Writes results/pair_map.npz with, for every (f1, f2):
   slope  d ZZ / d fc there (dimensionless), how precisely the coupler must be held
   zz_min smallest |ZZ| (GHz) found on the scan, for pairs without a crossing
 """
-import json
 import os
 import sys
 import time
@@ -20,16 +19,17 @@ sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
 from scipy.optimize import brentq  # noqa: E402
 
+from lattice import cell  # noqa: E402
 from lattice.hamiltonian import Chip  # noqa: E402
 
 F = np.round(np.arange(4.60, 5.4001, 0.05), 3)
-CAP = np.array(json.load(open(os.path.join(ROOT, "results", "pair_capacitance.json")))["C"])
+CAP = cell.pair(cell.load()[0])                 # a pair inside the lattice, not on its own
 
 
 def pair(args):
     i, j = args
     chip = Chip(CAP, F[i], F[j], levels=(4, 5, 4))
-    fc = np.arange(max(F[i], F[j]) + 0.6, 8.6, 0.1)
+    fc = np.arange(max(F[i], F[j]) + 0.5, 8.6, 0.1)
     zz = np.array([chip.zz(f) for f in fc])
     idle = mixing = slope = np.nan
     for k in range(len(fc) - 1, 0, -1):

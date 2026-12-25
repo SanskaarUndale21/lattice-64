@@ -10,5 +10,6 @@ jobs:
       - run: pip install numpy scipy shapely gdstk matplotlib pytest
       - run: pytest -q tests
       - run: python scripts/window.py
+      - run: python scripts/stray_coupling.py
       - run: python scripts/yield_study.py
       - run: python scripts/draw_chip.py

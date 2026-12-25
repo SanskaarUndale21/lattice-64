@@ -12,7 +12,7 @@ import numpy as np  # noqa: E402
 import pair_map  # noqa: E402
 
 MEANS = (4.8, 5.0, 5.2)
-DELTA = np.r_[0.0005, 0.001, 0.002, 0.003, 0.005, 0.0075, 0.01, 0.015, 0.02, np.arange(0.03, 0.18, 0.02), np.arange(0.18, 0.2601, 0.005)]
+DELTA = np.r_[0.0005, 0.001, 0.002, 0.003, 0.005, 0.0075, 0.01, 0.015, np.arange(0.02, 0.08, 0.005), np.arange(0.08, 0.18, 0.02), np.arange(0.18, 0.2801, 0.005)]
 MIXING_LIMIT = 0.01
 
 
@@ -35,9 +35,9 @@ def main():
                 lo -= 1
             while hi < len(DELTA) - 1 and good[hi + 1]:
                 hi += 1
-            out.append(dict(mean=mean, lo=float(DELTA[lo]), hi=float(DELTA[hi]), idle_max=float(np.nanmax(r[:, 0])),
+            out.append(dict(mean=mean, lo=float(DELTA[lo]), hi=float(DELTA[hi]), idle_max=float(np.nanmax(r[lo:hi + 1, 0])),
                             delta=DELTA.tolist(), idle=r[:, 0].tolist(), mixing=r[:, 1].tolist()))
-            print(f"mean {mean} GHz: usable detuning {1000 * DELTA[lo]:.1f} to {1000 * DELTA[hi]:.0f} MHz, idle up to {np.nanmax(r[:, 0]):.2f} GHz")
+            print(f"mean {mean} GHz: usable detuning {1000 * DELTA[lo]:.1f} to {1000 * DELTA[hi]:.0f} MHz, idle up to {np.nanmax(r[lo:hi + 1, 0]):.2f} GHz")
     json.dump(dict(mixing_limit=MIXING_LIMIT, scans=out), open(os.path.join(ROOT, "results", "window.json"), "w"), indent=1)
 
 

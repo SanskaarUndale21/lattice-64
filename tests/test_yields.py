@@ -35,3 +35,24 @@ def test_mean_failures_match_the_exact_formula():
 def test_interval_contains_the_estimate():
     lo, hi = interval(30, 100)
     assert lo < 0.3 < hi
+
+
+def test_rules_count_and_exact_mean():
+    from lattice.yields import expected_violations, rules, tile, violations
+    rule = rules(8, (0.02, 0.2), 0.01, 0.003)
+    assert len(rule[0]) == 112 + 98 + 96
+    plan = tile([0, 0.1, 0.12, 0.03], 8)
+    got = violations(plan, 0.015, rule, 20000, np.random.default_rng(2)).mean()
+    assert abs(got - expected_violations(plan, 0.015, rule)) < 0.1
+
+
+def test_cluster_model_matches_the_exact_three_body_model():
+    from lattice import cell
+    from lattice.hamiltonian import Chip
+    from lattice.stray import Cluster
+    C = cell.load()[0]
+    small = Cluster(C, most=5, modes=[0, 2, 1])
+    chip = Chip(cell.pair(C), 5.0, 5.0)
+    for fc in (6.0, 6.6):
+        exact, got = chip.g_eff(fc), small.coupling([5.0, fc, 5.0], 0, 2)
+        assert abs(got - exact) < 0.03 * exact
