@@ -13,3 +13,4 @@ jobs:
       - run: python scripts/stray_coupling.py
       - run: python scripts/yield_study.py
       - run: python scripts/draw_chip.py
+      - run: python learn/make_images.py

@@ -14,6 +14,7 @@ import numpy as np  # noqa: E402
 import shapely  # noqa: E402
 
 from lattice.layout import N, build, check  # noqa: E402
+from lattice.yields import tile  # noqa: E402
 
 LAYERS = dict(island=1, etch=2, junction=3, outline=10)
 
@@ -52,7 +53,10 @@ def main():
     print(info)
 
     fig, ax = plt.subplots(1, 2, figsize=(17, 8.6))
-    colour = [("#3b76c4" if (i // N + i % N) % 2 == 0 else "#2f9e6e") for i in range(N * N)]
+    rows = json.load(open(os.path.join(ROOT, "results", "yield.json")))["rows"]
+    plan = 5000 + 1000 * tile(next(r["values"] for r in rows if r["tile"] == 4 and r["sigma"] == 0.005), N)
+    shade = plt.cm.ScalarMappable(plt.Normalize(plan.min() - 60, plan.max()), "Blues")
+    colour = shade.to_rgba(plan)
     for a in ax:
         a.set_facecolor("#c9ced6")
         for p in pieces(etch):
@@ -67,10 +71,11 @@ def main():
         a.set_xlabel("micrometres")
     ax[0].set_xlim(-1750, 1750); ax[0].set_ylim(-1750, 1750)
     ax[1].set_xlim(-430, 430); ax[1].set_ylim(-430, 430)
-    ax[0].set_title("64 qubits (blue: low frequency, green: high), 112 tunable couplers (orange)")
+    ax[0].set_title("64 qubits (blue) and 112 tunable couplers (orange)")
     ax[1].set_title("Centre of the chip. Red: Josephson junctions")
     fig.tight_layout()
-    fig.savefig(os.path.join(ROOT, "docs", "images", "chip.png"), dpi=110)
+    fig.colorbar(shade, ax=ax, label="planned qubit frequency (MHz)", shrink=0.8, pad=0.015)
+    fig.savefig(os.path.join(ROOT, "docs", "images", "chip.png"), dpi=110, bbox_inches="tight")
 
 
 if __name__ == "__main__":
